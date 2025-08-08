@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor de Niveles - Arkanoid</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background-color: #111;
+      color: #eee;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(8, 40px);
+      grid-template-rows: repeat(10, 40px);
+      gap: 2px;
+      margin-bottom: 20px;
+    }
+    .cell {
+      width: 40px;
+      height: 40px;
+      background-color: #222;
+      border: 1px solid #444;
+      text-align: center;
+      line-height: 40px;
+      font-family: monospace;
+      font-size: 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toolbar {
+      margin-bottom: 10px;
+    }
+    textarea {
+      width: 100%;
+      height: 200px;
+      background: #222;
+      color: #0f0;
+      border: 1px solid #444;
+      padding: 10px;
+      font-family: monospace;
+    }
+    button, select {
+      background: #333;
+      color: #eee;
+      border: 1px solid #666;
+      padding: 5px 10px;
+      margin-right: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Editor de Niveles - Arkanoid</h1>
+  <div class="toolbar">
+    <label for="tileSelector">Tipo:</label>
+    <select id="tileSelector">
+      <option value=".">Vacío (.)</option>
+      <option value="#">Bloque (#)</option>
+      <option value="M">Móvil (M)</option>
+      <option value="T">Torreta (T)</option>
+    </select>
+    <button id="exportBtn">Exportar JSON</button>
+    <button id="importBtn">Importar JSON</button>
+  </div>
+  <div id="grid" class="grid"></div>
+  <textarea id="jsonOutput" placeholder="Aquí aparecerá el nivel exportado o puedes pegar uno para importar..."></textarea>
+
+  <script>
+    const grid = document.getElementById("grid");
+    const selector = document.getElementById("tileSelector");
+    const output = document.getElementById("jsonOutput");
+
+    const rows = 10;
+    const cols = 8;
+    let layout = [];
+
+    function createGrid() {
+      grid.innerHTML = "";
+      layout = [];
+
+      for (let row = 0; row < rows; row++) {
+        const rowData = [];
+        for (let col = 0; col < cols; col++) {
+          const cell = document.createElement("div");
+          cell.classList.add("cell");
+          cell.dataset.row = row;
+          cell.dataset.col = col;
+          cell.textContent = ".";
+          grid.appendChild(cell);
+          rowData.push(".");
+        }
+        layout.push(rowData);
+      }
+    }
+
+    grid.addEventListener("click", (e) => {
+      if (!e.target.classList.contains("cell")) return;
+      const row = parseInt(e.target.dataset.row);
+      const col = parseInt(e.target.dataset.col);
+      const value = selector.value;
+
+      layout[row][col] = value;
+      e.target.textContent = value;
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const strings = layout.map(row => `"${row.join("")}"`);
+      output.value = `[
+  ${strings.join(",\n  ")}
+]`;
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      try {
+        const imported = JSON.parse(output.value);
+        if (!Array.isArray(imported)) throw new Error("Formato inválido");
+
+        layout = imported.map(row => row.split(""));
+        renderLayout();
+      } catch (e) {
+        alert("Error al importar: " + e.message);
+      }
+    });
+
+    function renderLayout() {
+      grid.innerHTML = "";
+      for (let row = 0; row < layout.length; row++) {
+        for (let col = 0; col < layout[row].length; col++) {
+          const cell = document.createElement("div");
+          cell.classList.add("cell");
+          cell.dataset.row = row;
+          cell.dataset.col = col;
+          cell.textContent = layout[row][col];
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    createGrid();
+  </script>
+</body>
+</html>
