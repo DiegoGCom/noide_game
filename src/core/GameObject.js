@@ -8,6 +8,8 @@ export class GameObject extends Node{
         this.rotation = 0;
         this.scale = {x:1, y:1};
         this.isDestroyed = false;
+        this.layer=null;
+        this.mask=null;
     }
 
     update(dt){

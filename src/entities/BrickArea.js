@@ -1,7 +1,9 @@
 // BrickArea.js
 import { CollisionManager } from "../core/CollisionManager.js";
 import { Node } from "../core/Node.js";
+import { CollisionLayers } from "../engine/CollisionLayers.js";
 import { SignalManager } from "../utils/SignalManager.js";
+import { AnimatedBrick } from "./AminatedBrick.js";
 import { Brick } from "./Brick.js";
 
 export class BrickArea extends Node {
@@ -26,10 +28,10 @@ export class BrickArea extends Node {
     this.signalManager = signalManager;
     this.collisionManager = collisionManager;
 
-    this.currentLevel = 0;
-    this.totalLevels = 3;
+    this.currentLevel = 4;
+    this.totalLevels = 5;
 
-    this.levelFucntion = null;
+    this.levelFunction = null;
 
     signalManager.on('new_level', this.onNewLevel.bind(this));
     this.signalManager.emit('level_up', this.currentLevel)
@@ -46,6 +48,7 @@ export class BrickArea extends Node {
   render(ctx) {
     super.render(ctx);
   }
+
   loadBricks() {
     for (let row = 0; row < this.rows; row++) {
       for (let col = 0; col < this.cols; col++) {
@@ -56,6 +59,7 @@ export class BrickArea extends Node {
       }
     }
   }
+
   checkBricks() {
 
     if (this.children.length != 0) return;
@@ -67,13 +71,15 @@ export class BrickArea extends Node {
 
 
   }
+
   checkQueue() {
     this.children = this.children.filter(child => !child.isDestroyed);
   }
+
   onNewLevel(data) {
     this.loadLayout(data.level);
-    this.levelFucntion = data.script;
-    this.levelFucntion?.(this.children);
+    this.levelFunction = data.script;
+    this.levelFunction?.(this.children);
 
   }
 
@@ -91,23 +97,39 @@ export class BrickArea extends Node {
 
         switch (symbol) {
           case "#":
-            brick = new Brick(x, y, this.signalManager, this.collisionManager);
+            brick = new Brick(x, y, this.signalManager, this.collisionManager, {
+              type: 'normal_brick',
+              breakableByBall: true,
+              breakableByBullet: true
+            });
             break;
-          // En el futuro podrías tener:
-          // case "M": brick = new MovingBrick(...); break;
-          // case "T": brick = new ShootingBrick(...); break;
+
+          case "S":
+            brick = new Brick(x, y, this.signalManager, this.collisionManager, {
+              type: 'steel',
+              color: 'blue',
+              breakableByBall: false,
+              breakableByBullet: true
+            });
+            break;
+
+          case "M":
+
+            brick = new AnimatedBrick(x, y, this.signalManager, this.collisionManager,{
+              layer: CollisionLayers.BRICK,
+              mask: CollisionLayers.ALL
+            });
+            break;
+
           default:
             continue;
         }
 
         this.addChild(brick);
-        /**@type {Brick} */
-
       }
-
     }
 
-    this.children[layout.length].setPowerUp();
+    this.children[0].setPowerUp();
   }
 
 

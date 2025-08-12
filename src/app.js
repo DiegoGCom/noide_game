@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const game = new Game(canvasManager);
 
+    window.addEventListener('blur',()=>game.pauseGame());
+    //window.addEventListener('focus',()=>game.resumeGame());
 
     game.start();
 

@@ -2,6 +2,7 @@ import { GameObject } from "../core/GameObject.js";
 import { CollisionComponent } from "../components/CollisionComponent.js";
 import { CollisionManager } from "../core/CollisionManager.js";
 import { SignalManager } from "../utils/SignalManager.js";
+import { CollisionLayers, createMask } from "../engine/CollisionLayers.js";
 
 export class Ball extends GameObject {
     /**
@@ -17,8 +18,21 @@ export class Ball extends GameObject {
         this.radius = 5;
         this.velocity = { x: 0, y: 0 }; // píxeles por segundo
 
-        this.collider = new CollisionComponent(this, collisionManager, this.radius * 2, this.radius * 2);
+        //------Componente collider ----------------
+        // Definimos capa y máscara usando createMask para flexibilidad
+        this.layer=CollisionLayers.BALL;
+        this.mask = CollisionLayers.MASK.BALL
+
+        this.collider = new CollisionComponent(this,
+            collisionManager, 
+            this.radius * 2, 
+            this.radius * 2,
+            this.layer,
+            this.mask);
+
         this.addChild(this.collider);
+
+        //--------------------------------------
 
         signalManager.on('keyDown', this.onKeyDown.bind(this));
         signalManager.on('level_up', this.onLevelUp.bind(this));
@@ -74,12 +88,14 @@ export class Ball extends GameObject {
         }
     }
 
-    brickCollision(other,side) {
+    brickCollision(other, side) {
         if (other.name === 'Brick') {
             if (side === 'left' || side === 'right') {
                 this.velocity.x *= -1;
+                this.velocity.x += 10;
             } else if (side === 'top' || side === 'bottom') {
                 this.velocity.y *= -1;
+                this.velocity.y += 10;
             }
         }
     }

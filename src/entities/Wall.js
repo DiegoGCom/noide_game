@@ -1,6 +1,7 @@
 
 import { GameObject } from "../core/GameObject.js";
 import { CollisionComponent } from "../components/CollisionComponent.js";
+import { CollisionLayers, createMask } from "../engine/CollisionLayers.js";
 
 export class Wall extends GameObject {
   constructor(x, y, width, height, collisionManager, name = "Wall") {
@@ -9,9 +10,21 @@ export class Wall extends GameObject {
     this.height = height;
     this.color = "white";
 
+
+    // ------Colliders-----------------
+    this.layer=CollisionLayers.WALL;
+    this.mask=CollisionLayers.MASK.WALL;
+
     this.addChild(
-      new CollisionComponent(this, collisionManager, this.width, this.height)
-    );
+      new CollisionComponent(
+        this, 
+        collisionManager, 
+        this.width, this.height,
+        this.layer, 
+        this.mask
+      ));
+
+    //---------------------------------
   }
 
   render(ctx) {
@@ -20,8 +33,8 @@ export class Wall extends GameObject {
     super.render(ctx);
   }
 
-  resize(bounds){
-    
+  resize(bounds) {
+
   }
 
 }

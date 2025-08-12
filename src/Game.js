@@ -14,7 +14,7 @@ export class Game {
      */
     constructor(canvasManager) {
 
-        this.canvasManager=canvasManager;
+        this.canvasManager = canvasManager;
         this.canvas = canvasManager.element;
         this.ctx = this.canvas.getContext('2d');
         this.lastTime = 0;
@@ -30,8 +30,8 @@ export class Game {
 
         //Señales
         this.signalManager.on("keyDown", this.onKeyDown.bind(this));
-       // this.signalManager.on('resize_canvas', this.onResizeCanvas.bind(this));
-        window.addEventListener('resize', ()=> canvasManager.resizeCanvas());
+        // this.signalManager.on('resize_canvas', this.onResizeCanvas.bind(this));
+        window.addEventListener('resize', () => canvasManager.resizeCanvas());
 
 
 
@@ -100,8 +100,16 @@ export class Game {
         });
 
     }
-    onResizeCanvas(){
-        this.isPaused=true;
+    onResizeCanvas() {
+        this.pauseGame();
+    }
+    pauseGame() {
+        this.isPaused = true;
+    }
+    resumeGame() {
+        setTimeout(() => {
+            this.isPaused = false;
+        }, 1000);
     }
 
 }

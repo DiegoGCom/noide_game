@@ -2,10 +2,10 @@ import { CollisionComponent } from "../components/CollisionComponent.js"
 import { MovementComponent } from "../components/MoveComponent.js";
 import { CannonNode } from "./Cannon.js";
 import { GameObject } from "../core/GameObject.js";
-import { WorldBounds } from "../core/WorldBounds.js";
 import { Bullet } from "./Bullet.js";
 import { SignalManager } from "../utils/SignalManager.js";
 import { CollisionManager } from "../core/CollisionManager.js";
+import { CollisionLayers, createMask } from "../engine/CollisionLayers.js";
 
 export class Paddle extends GameObject {
 
@@ -23,10 +23,20 @@ export class Paddle extends GameObject {
         this.color = 'gray';
         this.blockedSides = { left: false, right: false };
         this.movement = new MovementComponent(this, signalManager, 500);
-        this.collider = new CollisionComponent(this, collisionManager, this.width, this.height);
+
+        this.layer = CollisionLayers.PADDLE;
+        this.mask = CollisionLayers.MASK.PADDLE;
+
+        this.collider = new CollisionComponent(
+            this,
+            collisionManager,
+            this.width,
+            this.height,
+            this.layer,
+            this.mask);
 
         this.hitCounter = 0;
-        this.ammo = 100;
+        this.ammo = 0;
         this.activeCannon = 'left';
 
         this.signalManager = signalManager;
@@ -35,6 +45,8 @@ export class Paddle extends GameObject {
         this.signalManager.on('keyDown', this.onKeyDown.bind(this));
 
         this.hasPowerUp = false;
+        this.leftCannon=null;
+        this.rightCannon=null;
         this.totalCannons = 0;
         this.completeCanonSetup = false;
 
@@ -83,30 +95,26 @@ export class Paddle extends GameObject {
                 this.hitCounter = 0;
                 this.ammo++;
                 console.log('Munición +1', ` Total Municion ${this.ammo}`);
+                if(this.leftCannon && !this.rightCannon) this.leftCannon.prepareCannon(true);
                 if (this.totalCannons == 2) this.prepareCannons();
+                this.signalManager.emit('ammochange', this.ammo);
             }
         }
     }
     onPowerUpCollision(other) {
         if (other.name === 'PowerUp' && !other.collected) {
             other.collected = true;
-            this.addCannons();
-
+            if (!this.completeCanonSetup) {
+                this.addCannons();
+            }else{
+                this.ammo+=3;
+                this.signalManager.emit('ammochange', this.ammo);
+            }
         }
+
+
     }
-
-
     //-----------------------------------
-
-    checkWorldLimits() {
-
-        this.rightX = this.position.x + this.width;
-
-        if (this.position.x <= WorldBounds.left) this.position.x = WorldBounds.left;
-
-        if (this.rightX > WorldBounds.right) this.position.x = WorldBounds.right - this.width;
-
-    }
 
 
     addCannons() {
@@ -115,11 +123,14 @@ export class Paddle extends GameObject {
         if (this.totalCannons === 0) {
             const leftOffset = 0; // o algo como -this.width / 2 + 10 si trabajas con anclajes
             this.leftCannon = new CannonNode(leftOffset);
+            this.ammo+=3;
+            this.leftCannon.prepareCannon(true);
             this.addChild(this.leftCannon);
         }
         if (this.totalCannons === 1) {
             const rightOffset = this.width;
             this.rightCannon = new CannonNode(rightOffset);
+            this.ammo+=3;
             this.addChild(this.rightCannon);
             this.completeCanonSetup = true;
         }
@@ -143,22 +154,25 @@ export class Paddle extends GameObject {
 
         const bullet = new Bullet(x, y, this.signalManager, this.collisionManager);
         this.parent.addChild(bullet);
-        console.log(this.parent.name);
 
         // alternar cañón
         if (this.totalCannons > 1) {
             this.activeCannon = this.activeCannon === 'left' ? 'right' : 'left';
             this.ammo--;
             this.prepareCannons();
-        }else{
-            cannonNode.prepareCannon(true);
+            this.signalManager.emit('ammochange', this.ammo);
+        } else {
+            this.ammo--;
+            cannonNode.prepareCannon(this.ammo!=0);
+            this.signalManager.emit('ammochange', this.ammo);
         }
     }
-
 
     onKeyDown(key) {
         if (key === 'w') this.fireBullet();
     }
+
+    //Cambia el cañon que va a disparar
     prepareCannons() {
         const cannons = {
             left: this.leftCannon,
