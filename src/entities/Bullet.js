@@ -23,6 +23,7 @@ export class Bullet extends GameObject {
         this.addChild(this.collider);
 
         this.signalManager = signalManager;
+        this.signalManager.on('game_over', this.onGameOver.bind(this));
 
     }
     update(dt) {
@@ -51,6 +52,9 @@ export class Bullet extends GameObject {
                     this.collider.disableCollider();
                     this.destroy();  
                 } */
+    }
+    onGameOver(){
+        this.destroy();
     }
 
 

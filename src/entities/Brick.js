@@ -15,6 +15,7 @@ export class Brick extends GameObject {
         this.isDying = false;
         this.locked = false;
         this.hasPowerUp = false;
+        this.isStatic=true;
 
         this.type = options.type ?? 'normalBrick';
         // Usar capa BRICK por defecto, pero permitir override

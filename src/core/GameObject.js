@@ -10,6 +10,15 @@ export class GameObject extends Node{
         this.isDestroyed = false;
         this.layer=null;
         this.mask=null;
+        this.bodyType='static';
+        this.gameObjectsBodyTypes={
+            STATIC: 'static',       //nunca se mueve (Walls/Bricks).
+            KINEMATIC:'kinematic',  //se mueve solo si choca con algo estático (Paddle contra paredes), pero no contra dinámicos (Paddle vs Ball).
+            DYNAMIC:'dynamic'       //siempre es el candidato a moverse
+        }
+    }
+    ready(){
+
     }
 
     update(dt){

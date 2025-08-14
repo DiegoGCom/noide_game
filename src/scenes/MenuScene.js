@@ -10,23 +10,23 @@ export class MenuScene extends Scene {
   constructor(signalManager) {
     super('Menu');
     this.signalManager = signalManager;
-  }
 
+  }
+  
   enter() {
-    console.log("MenuScene: enter");
-    this.signalManager.on('keyDown', this.onKeyDown.bind(this));
+   // this.signalManager.on('keyDown', this.onKeyDown.bind(this));
   }
 
   exit() {
-    this.signalManager.off('keyDown', this.onKeyDown.bind(this));
+   // this.signalManager.off('keyDown', this.onKeyDown.bind(this));
   }
 
   onKeyDown(event) {
-    if (event === 'Enter') {
+ /*    if (event === 'Enter') {
         this.signalManager.emit('change_scene','noide');
         console.log('Entrando al juego');
         
-    }
+    } */
   }
  
   render(ctx) {

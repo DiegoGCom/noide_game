@@ -16,6 +16,8 @@ export class CollisionManager {
    * @param {CollisionComponent} component
    */
   register(component) {
+   
+   // console.log(`Collider de ${component.parent.name} añadido en la capa ${component.layer}, colisiona con ${component.mask}`);
     this.collidables.push(component);
 
     const layer = component.layer;
@@ -45,7 +47,7 @@ export class CollisionManager {
 
     for (let i = 0; i < layers.length; i++) {
 
-      const layerA = layers[i];
+      const layerA = layers[i];   
       if (!this.collidablesByLayer.has(layerA)) continue; // Verifica existencia
 
       const groupA = this.collidablesByLayer.get(layers[i]);
@@ -74,6 +76,8 @@ export class CollisionManager {
         const b = group[j];
         if (a.checkCollision(b)) {
           this.signalManager.emit("collision", { a, b });
+         // console.log(`El elemento ${a.parent.name} colisiona con ${b.parent.name}`);
+          
         }
       }
     }

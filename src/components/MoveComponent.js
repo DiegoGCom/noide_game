@@ -19,17 +19,30 @@ export class MovementComponent extends Node {
   }
 
   onKeyUp(key) {
+    this.parent.colliding = false;
     if ((key === 'a' && this.velocityX < 0) || (key === 'd' && this.velocityX > 0)) {
       this.velocityX = 0;
     }
   }
 
   update(dt) {
-    this.entity.position.x += this.velocityX * dt;
+    // Movimiento provisional
+    let nextX = this.entity.position.x + this.velocityX * dt;
+
+    // Limitar a los bordes del canvas
+    const minX = 0;
+    const maxX = this.entity.parent.width - this.entity.width; // ancho del nivel o canvas
+
+    // Clamp para evitar que salga
+    if (nextX < minX) nextX = minX;
+    if (nextX > maxX) nextX = maxX;
+
+    this.entity.position.x = nextX;
   }
 
+
   setMovementCondition(fn) {
-    this.canMove = fn;   
+    this.canMove = fn;
   }
 
 }

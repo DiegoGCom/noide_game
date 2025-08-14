@@ -3,6 +3,7 @@ import { CollisionComponent } from "../components/CollisionComponent.js";
 import { CollisionManager } from "../core/CollisionManager.js";
 import { SignalManager } from "../utils/SignalManager.js";
 import { CollisionLayers, createMask } from "../engine/CollisionLayers.js";
+import { Random } from "../utils/Random.js";
 
 export class Ball extends GameObject {
     /**
@@ -16,16 +17,17 @@ export class Ball extends GameObject {
         this.initialY = y;
 
         this.radius = 5;
-        this.velocity = { x: 0, y: 0 }; // píxeles por segundo
+        this.velocity = { x: 0, y: 0 };
+        this.bodyType=this.gameObjectsBodyTypes.DYNAMIC;
 
         //------Componente collider ----------------
         // Definimos capa y máscara usando createMask para flexibilidad
-        this.layer=CollisionLayers.BALL;
-        this.mask = CollisionLayers.MASK.BALL
+        this.layer = CollisionLayers.BALL;
+        this.mask = CollisionLayers.MASK.BALL;
 
         this.collider = new CollisionComponent(this,
-            collisionManager, 
-            this.radius * 2, 
+            collisionManager,
+            this.radius * 2,
             this.radius * 2,
             this.layer,
             this.mask);
@@ -36,11 +38,22 @@ export class Ball extends GameObject {
 
         signalManager.on('keyDown', this.onKeyDown.bind(this));
         signalManager.on('level_up', this.onLevelUp.bind(this));
+        signalManager.on('game_over', this.ready.bind(this));
 
         this.color = 'white';
 
         this.pausedBall = true;
         this.readyToLaunch = true;
+    }
+    ready() {
+        this.velocity = { x: 0, y: 0 };
+        this.pausedBall = true;
+        this.readyToLaunch = false;
+        this.position.x = this.initialX;
+        this.position.y = this.initialY;
+        setTimeout(() => {
+            this.readyToLaunch = true;
+        }, 1000);
     }
 
     update(dt) {
@@ -69,8 +82,9 @@ export class Ball extends GameObject {
 
     onKeyDown(key) {
         if (this.pausedBall && this.readyToLaunch) {
-            this.velocity.x = 150;
-            this.velocity.y = -150;
+            const direction = Random.getRandomInRange(150, 200);
+            this.velocity.x = direction;
+            this.velocity.y = direction * -1;
             this.pausedBall = false;
         }
     }
@@ -89,16 +103,34 @@ export class Ball extends GameObject {
     }
 
     brickCollision(other, side) {
-        if (other.name === 'Brick') {
-            if (side === 'left' || side === 'right') {
-                this.velocity.x *= -1;
-                this.velocity.x += 10;
-            } else if (side === 'top' || side === 'bottom') {
-                this.velocity.y *= -1;
-                this.velocity.y += 10;
+        if (other.name !== 'Brick') return;
+
+        // Velocidad máxima permitida (píxeles/segundo)
+        const speedLimit = 400;
+
+        // Calcula velocidad total actual (magnitud del vector velocidad)
+        const speed = Math.sqrt(this.velocity.x ** 2 + this.velocity.y ** 2);
+
+        // Función auxiliar para invertir y, si no se ha llegado al límite, aumentar velocidad
+        const bounce = (axis) => {
+            if (speed < speedLimit) {
+                this.velocity[axis] *= -1.1; // invertir y aumentar 10%
+            } else {
+                this.velocity[axis] *= -1; // solo invertir
             }
+        };
+
+        if (side === 'left' || side === 'right') {
+            bounce('x');
+            //console.log(`Colisión lateral - Velocidad total: ${Math.sqrt(this.velocity.x ** 2 + this.velocity.y ** 2).toFixed(2)}`);
+        }
+        else if (side === 'top' || side === 'bottom') {
+            bounce('y');
+            //console.log(`Colisión vertical - Velocidad total: ${Math.sqrt(this.velocity.x ** 2 + this.velocity.y ** 2).toFixed(2)}`);
         }
     }
+
+
 
     wallCollision(other) {
         if (other.name === 'Wall') {
@@ -127,16 +159,9 @@ export class Ball extends GameObject {
         }
     }
     onLevelUp() {
-        this.velocity = { x: 0, y: 0 };
-        this.pausedBall = true;
-        this.readyToLaunch = false;
-        this.position.x = this.initialX;
-        this.position.y = this.initialY;
 
+        this.ready();
 
-        setTimeout(() => {
-            this.readyToLaunch = true;
-        }, 1000);
     }
 
 }

@@ -28,15 +28,13 @@ export class BrickArea extends Node {
     this.signalManager = signalManager;
     this.collisionManager = collisionManager;
 
-    this.currentLevel = 4;
+    this.currentLevel = 5;
     this.totalLevels = 5;
 
     this.levelFunction = null;
 
-    signalManager.on('new_level', this.onNewLevel.bind(this));
-    this.signalManager.emit('level_up', this.currentLevel)
-
-
+    this.signalManager.on('new_level', this.onNewLevel.bind(this));
+    this.signalManager.on('game_over', this.onGameOver.bind(this));
   }
 
   update(dt) {
@@ -68,8 +66,6 @@ export class BrickArea extends Node {
       this.currentLevel = this.currentLevel > this.totalLevels ? 1 : this.currentLevel
       this.signalManager.emit('level_up', this.currentLevel)
     }
-
-
   }
 
   checkQueue() {
@@ -115,7 +111,7 @@ export class BrickArea extends Node {
 
           case "M":
 
-            brick = new AnimatedBrick(x, y, this.signalManager, this.collisionManager,{
+            brick = new AnimatedBrick(x, y, this.signalManager, this.collisionManager, {
               layer: CollisionLayers.BRICK,
               mask: CollisionLayers.ALL
             });
@@ -130,6 +126,22 @@ export class BrickArea extends Node {
     }
 
     this.children[0].setPowerUp();
+    this.children[4]?.setPowerUp();
+
+  }
+
+  onGameOver() {
+    console.log('Brick area on gameOver');
+    
+    this.currentLevel = 1;
+
+    this.children.forEach(child => child.destroy());
+
+    if(this.children.length===0) console.log('Todos los bricks destruidos');
+    
+    this.signalManager.emit('level_up', this.currentLevel);
+    
+    
   }
 
 

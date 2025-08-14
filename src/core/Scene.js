@@ -5,6 +5,9 @@ export class Scene extends Node {
     super(name, type);
     this.nextScenes = new Map(); // clave -> clase o instancia
   }
+  ready(){
+    
+  }
 
   enter() {
     // Se llama cuando la escena entra en juego

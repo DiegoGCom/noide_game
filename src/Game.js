@@ -33,7 +33,8 @@ export class Game {
         // this.signalManager.on('resize_canvas', this.onResizeCanvas.bind(this));
         window.addEventListener('resize', () => canvasManager.resizeCanvas());
 
-
+        this.signalManager.on('game_over', this.onGameOver.bind(this));
+        this.signalManager.on('level_up', this.delayGame.bind(this));
 
         this.prepareDocumentListeners();
         this.prepareScenes(this.canvas);
@@ -71,7 +72,8 @@ export class Game {
     render() {
 
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.sceneManager.render(this.ctx);
+        this.sceneManager.render(this.ctx, this.isPaused);
+
     }
 
     prepareScenes(canvas) {
@@ -90,6 +92,7 @@ export class Game {
         if (key === "Escape") {
             this.togglePause();
         }
+
     }
 
     prepareDocumentListeners() {
@@ -110,6 +113,14 @@ export class Game {
         setTimeout(() => {
             this.isPaused = false;
         }, 1000);
+    }
+    delayGame(){
+        this.pauseGame();
+        setTimeout(()=> this.isPaused=false, 2000);
+    }
+    onGameOver() {
+
+        this.sceneManager.changeScene('gameover');
     }
 
 }

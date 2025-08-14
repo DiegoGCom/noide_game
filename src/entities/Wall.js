@@ -9,8 +9,7 @@ export class Wall extends GameObject {
     this.width = width;
     this.height = height;
     this.color = "white";
-
-
+  
     // ------Colliders-----------------
     this.layer=CollisionLayers.WALL;
     this.mask=CollisionLayers.MASK.WALL;

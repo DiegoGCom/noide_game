@@ -15,7 +15,7 @@ export const CollisionLayers = {
     MASK: {
         WALL: (1 << 2) | (1 << 3) | (1 << 4) | (1 << 6),
         BRICK: (1 << 1) | (1 << 4) | (1 << 6),                   // BALL, BULLET
-        PADDLE: (1 << 1) | (1 << 4) | (1 << 5) | (1 << 6),       // WALL, BALL, POWER_UP
+        PADDLE: (1 << 1) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7),       // WALL, BALL, POWER_UP
         BALL: (1 << 1) | (1 << 2) | (1 << 3),         // WALL, BRICK, PADDLE
         POWER_UP: (1 << 1) | (1 << 3),                // WALL, PADDLE
         BULLET: (1 << 1) | (1 << 2),                  // WALL, BRICK
